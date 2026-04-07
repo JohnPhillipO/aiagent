@@ -1,4 +1,21 @@
 import os
+from google import genai
+from google.genai import types
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Displays the content of a file in a specific directory relative to the working directory, truncated if file has 10000 characters",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to display the files content, relative to the working directory (default is the working directory itself)",
+            ),
+        },
+        required=["file_path"]
+    ),
+)
 
 MAX_CHARS = 10000
 
@@ -22,9 +39,3 @@ def get_file_content(working_directory, file_path):
 
     except Exception as e:
         return "    Error: Something went wrong"
-
-# print(get_file_content("calculator", "lorem.txt"))
-print(get_file_content("calculator", "main.py"))
-print(get_file_content("calculator", "pkg/calculator.py"))
-print(get_file_content("calculator", "/bin/cat")) # RETURN Error
-print(get_file_content("calculator", "pkg/does_not_exist.py")) # RETURN: error string
