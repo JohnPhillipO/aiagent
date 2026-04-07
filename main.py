@@ -3,12 +3,17 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import system_prompt
+from call_function import available_functions
 
 # -- Get AI Response using User Prompt -- #
 def generate_content(client, messages):
     return client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=messages
+        contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt
+        )
     )
 
 # -- Get API key for GEMINI AI in .env file -- #
@@ -35,8 +40,16 @@ if response.usage_metadata == None:
 
 ## Print output
 if args.verbose:
-    print(f"User prompt: {"Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."}")
+    print(f"User prompt: {args.user_prompt}")
     print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
     print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 print("Response:")
-print(response.text)
+# print(response.text)
+list_function_calls = []
+if response.function_calls:
+    if len(response.function_calls) > 1:
+        for funciton in response.function_calls:
+            list_function_calls.append(f"Calling function: {response.function.name}({response.function.args})")
+        print("\n".join(list_function_calls))
+    else:
+        print(f"Calling function: {response.function_calls[0].name}({response.function_calls[0].args if response.function_calls[0].args else "{'directory': '.'}"})")
