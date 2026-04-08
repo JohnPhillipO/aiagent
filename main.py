@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 # -- Get AI Response using User Prompt -- #
 def generate_content(client, messages):
@@ -52,4 +52,16 @@ if response.function_calls:
             list_function_calls.append(f"Calling function: {response.function.name}({response.function.args})")
         print("\n".join(list_function_calls))
     else:
-        print(f"Calling function: {response.function_calls[0].name}({response.function_calls[0].args if response.function_calls[0].args else "{'directory': '.'}"})")
+        # print(f"Calling function: {response.function_calls[0].name}({response.function_calls[0].args if response.function_calls[0].args else "{'directory': '.'}"})")
+        call_function_result = call_function(response.function_calls[0], args.verbose)
+        if len(call_function_result.parts) == 0:
+            raise Exception("call_function().parts was empty")
+        if call_function_result.parts[0].function_response is None:
+            raise Exception("Function response was None, should return FunctionResponse obj")
+        if call_function_result.parts[0].function_response.response is None:
+            raise Exception("The actual function response when calling was None")
+        # Saving the function result for later
+        funciton_results_lists = []
+        funciton_results_lists.append(call_function_result.parts[0])
+        if args.verbose:
+            print(f"-> {call_function_result.parts[0].function_response.response}")

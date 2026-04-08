@@ -31,7 +31,7 @@ def write_file(working_directory, file_path, content):
         if os.path.isdir(file_path):
             return f'    Error: Cannot write to "{file_path}" as it is a directory'
         # Makes sure parent directory of the file path exists
-        os.makedirs(target_dir, exist_ok=True)
+        os.makedirs(working_dir_abs, exist_ok=True)
         # Open file at file path in write mode ("w")
         # Overwrite the contents with content
         with open(target_dir, "w") as f:
