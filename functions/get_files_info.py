@@ -22,7 +22,7 @@ def get_files_info(working_directory, directory="."):
         target_dir = os.path.normpath(os.path.join(working_dir_abs, directory))
         # Will be True or False
         valid_target_dir = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
-        print(f"Results for {"current" if directory == "." else f"'{directory}'" } directory:")
+        # print(f"Results for {"current" if directory == "." else f"'{directory}'" } directory:")
         if valid_target_dir is False:
             return f'    Error: Cannot list "{directory}" as it is outside the permitted working directory'
         if os.path.isdir(target_dir) is False:
